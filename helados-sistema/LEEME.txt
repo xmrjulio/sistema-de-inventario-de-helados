@@ -1,0 +1,26 @@
+HELADOS - Sistema de ventas y gestion
+=====================================
+USO LOCAL (sin nube)
+1. Descomprime la carpeta y abre index.html en el navegador (o Live Server en VS Code).
+2. Los datos se guardan en IndexedDB del navegador. El PDF funciona sin internet.
+
+SINCRONIZACION CON SUPABASE (opcional)
+1. En supabase.com crea un proyecto.
+2. SQL Editor > New query: pega todo supabase.sql y pulsa Run.
+3. Authentication > Users > Add user: crea tu usuario con correo y contrasena
+   (marca "Auto confirm user"). Ese sera tu acceso al sistema.
+4. Project Settings > API: copia "Project URL" y la clave "anon public"
+   y pegalas en config.js.
+5. Abre el sistema > menu > Nube > inicia sesion con ese correo y contrasena.
+
+Como funciona: todo se guarda primero en el dispositivo y se sube solo cuando hay
+internet. Si usas el mismo usuario en otro celular o computadora, los datos se
+unen. Si se edita lo mismo en dos sitios, gana el ultimo cambio. Cada usuario ve
+solo sus datos. Nunca pegues la clave "service_role" en config.js.
+
+Archivos: index.html, css/style.css, js/app.js, config.js, supabase.sql, libs/
+
+VENTAS Y GASTOS POR DIA
+En Vender y en Gastos hay un campo "Fecha". Si vendiste algo ayer y no lo anotaste,
+cambia la fecha y registralo: queda guardado en ese dia. En Inicio e Informes puedes
+ver cualquier dia con "Ver un dia".

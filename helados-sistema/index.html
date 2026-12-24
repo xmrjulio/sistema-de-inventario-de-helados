@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Helados · Sistema de ventas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="libs/jspdf.umd.min.js"></script>
+<script src="libs/jspdf.plugin.autotable.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+ <svg class="art" viewBox="0 0 600 150" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#0b1020" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <g transform="translate(70 26)"><path d="M0 62h60L30 128z" fill="#d9a15f"/><path d="M12 76h36M18 92h24M24 108h12" stroke="#a8743a"/><circle cx="30" cy="42" r="26" fill="#f2a3b6"/><path d="M8 54q8 14 14 0t14 0 14 0" fill="#f2a3b6"/><circle cx="30" cy="12" r="6" fill="#d9435f"/></g>
+  <g transform="translate(250 6)"><path d="M0 74h72L36 148z" fill="#d9a15f"/><path d="M12 90h48M20 108h32M28 126h16" stroke="#a8743a"/><circle cx="24" cy="56" r="24" fill="#f6e8cb"/><circle cx="50" cy="48" r="24" fill="#8a5a3c"/><circle cx="37" cy="26" r="22" fill="#f2a3b6"/><circle cx="37" cy="4" r="6" fill="#d9435f"/></g>
+  <g transform="translate(450 30)"><path d="M0 60h60L30 124z" fill="#d9a15f"/><path d="M12 74h36M18 90h24M24 106h12" stroke="#a8743a"/><path d="M-2 60q-8-44 32-44t32 44q-8 10-16 0t-16 0-16 0-16 0z" fill="#f6e8cb"/><path d="M14 36l8 8M38 28l8 8M26 46l6 6" stroke="#8a5a3c"/></g>
+ </svg>
+ <div class="bar"><button class="burger" id="bg" aria-label="Abrir menú"><i></i><i></i><i></i></button>
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M7 11h10l-5 11z"/><path d="M6.5 11a5.5 5.5 0 1 1 11 0"/></svg>Helados</div><span class="st" id="st"></span></div>
+</header>
+<div class="scrim" id="sc"></div>
+<aside id="menu"></aside>
+<div class="titulo"><h1 id="ttl"></h1><p id="sub"></p></div>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
