@@ -1,7 +1,7 @@
 const FL=['Fresa','Ron pasa','Dulce de leche','Chocolate'];
 const TABS=[['inicio','Inicio','Resumen del negocio','dash'],['vender','Vender','Registra una venta','cone'],['inv','Inventario','Tarros y vasos disponibles','box'],['fiados','Fiados','Quién te debe','receipt'],['gastos','Gastos','Compras y gastos','tdn'],['info','Informes','Genera el PDF','file'],['nube','Nube','Respaldo y sincronización','cloud']];
 const S={sales:[],exp:[],pays:[],yld:{Fresa:20,'Ron pasa':20,'Dulce de leche':20,Chocolate:20}};
-const U={tab:'inicio',fl:0,price:30,qty:1,per:'hoy',date:'',pday:''};
+const U={tab:'inicio',fl:0,price:30,qty:1,per:'todo',date:'',pday:''};
 const $=s=>document.querySelector(s),sum=a=>a.reduce((x,y)=>x+y,0);
 const fm=n=>'RD$ '+Number(n).toLocaleString('es-DO');
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -62,9 +62,9 @@ const dstart=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).
 const stampFor=k=>k===today()?Date.now():dstart(k)+12*36e5;
 const fdate=(k,o)=>new Date(dstart(k)).toLocaleDateString('es-DO',o||{weekday:'long',day:'numeric',month:'long'});
 U.date=U.date||today();U.pday=U.pday||today();
-function rng(p){if(p==='dia'){const a=dstart(U.pday);return[a,a+864e5]}const d=new Date(dstart(today()));if(p==='semana')d.setDate(d.getDate()-((d.getDay()+6)%7));if(p==='mes')d.setDate(1);return[d.getTime(),Infinity]}
+function rng(p){if(p==='todo')return[0,Infinity];if(p==='dia'){const a=dstart(U.pday);return[a,a+864e5]}const d=new Date(dstart(today()));if(p==='semana')d.setDate(d.getDate()-((d.getDay()+6)%7));if(p==='mes')d.setDate(1);return[d.getTime(),Infinity]}
 const inP=(t,p)=>{const[a,b]=rng(p);return t>=a&&t<b};
-const PL=p=>p==='dia'?fdate(U.pday):p==='hoy'?'hoy':p==='semana'?'esta semana':'este mes';
+const PL=p=>p==='dia'?fdate(U.pday):p==='todo'?'en total':p==='hoy'?'hoy':p==='semana'?'esta semana':'este mes';
 /* Cálculos */
 function debts(){const m={};S.sales.filter(s=>!s.paid).forEach(s=>{const k=s.client.toLowerCase();(m[k]=m[k]||{name:s.client,b:0}).b+=s.price*s.qty});S.pays.forEach(p=>{const k=p.client.toLowerCase();if(m[k])m[k].b-=p.amt});return Object.values(m).filter(d=>d.b>0).sort((a,b)=>b.b-a.b)}
 function stats(p){const vs=S.sales.filter(s=>inP(s.t,p)),cont=sum(vs.filter(s=>s.paid).map(s=>s.price*s.qty)),ab=sum(S.pays.filter(x=>inP(x.t,p)).map(x=>x.amt)),ga=sum(S.exp.filter(e=>inP(e.t,p)).map(e=>e.amt));
@@ -84,10 +84,14 @@ const I=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24
 /* Vistas */
 const kpi=(ic,l,v,c)=>`<div class="card stat ${c}"><span class="ico">${I(ic,22)}</span><small>${l}</small><b>${v}</b></div>`;
 function kpis(s){const g=s.gan>=0;return `<div class="grid">${kpi('bag','Vendido',fm(s.vend),'n')}${kpi('aup','Dinero entrado',fm(s.ent),'g')}${kpi('adn','Gastos',fm(s.ga),'r')}${kpi(g?'tup':'tdn',g?'Ganancia':'Pérdida',fm(Math.abs(s.gan)),g?'g':'r')}</div>`}
-function perChips(){return `<div class="chips">${[['hoy','Hoy'],['semana','Semana'],['mes','Mes']].map(([k,t])=>`<button class="chip ${U.per===k?'on':''}" data-a="per" data-v="${k}">${t}</button>`).join('')}</div><div class="row dayrow"><span class="lbl">${I('cal',18)} Ver un día</span><input type="date" id="pd" value="${U.pday}" max="${today()}" class="${U.per==='dia'?'act':''}"></div>`}
+function perChips(){return `<div class="chips">${[['todo','Todo'],['hoy','Hoy'],['semana','Semana'],['mes','Mes']].map(([k,t])=>`<button class="chip ${U.per===k?'on':''}" data-a="per" data-v="${k}">${t}</button>`).join('')}</div><div class="row dayrow"><span class="lbl">${I('cal',18)} Ver un día</span><input type="date" id="pd" value="${U.pday}" max="${today()}" class="${U.per==='dia'?'act':''}"></div>`}
 const xbtn=(a,v,l)=>`<button class="x" data-a="${a}" data-v="${v}" aria-label="${l}">${I('x',18)}</button>`;
 const V={
-inicio(){const s=stats(U.per);return perChips()+kpis(s)+`<h2>Vasos por sabor · ${PL(U.per)}</h2><div class="card"><table><tr><th>Sabor</th><th>Vasos</th><th>Monto</th></tr>${FL.map(f=>{const v=s.vs.filter(x=>x.flavor===f);return `<tr><td>${f}</td><td>${sum(v.map(x=>x.qty))}</td><td>${fm(sum(v.map(x=>x.price*x.qty)))}</td></tr>`}).join('')}</table></div><div class="card stat r"><span class="ico">${I('receipt',22)}</span><small>Total por cobrar</small><b>${fm(sum(debts().map(d=>d.b)))}</b></div>`},
+inicio(){const s=stats(U.per);let x='';
+ if(!s.vs.length&&S.sales.length){const lk=dkey(Math.max(...S.sales.map(q=>q.t)));x=`<div class="card" style="margin-top:12px"><p style="margin:0 0 10px">No hay ventas ${PL(U.per)}, pero tienes ${S.sales.length} en otros días. La última fue el ${fdate(lk,{day:'numeric',month:'long'})}.</p><button class="chip" data-a="goday" data-v="${lk}">${I('cal',18)} Ver ese día</button></div>`}
+ const bd={};s.vs.forEach(q=>{const k=dkey(q.t);(bd[k]=bd[k]||{q:0,m:0});bd[k].q+=q.qty;bd[k].m+=q.price*q.qty});const ks=Object.keys(bd).sort().reverse();
+ const pd=(U.per==='dia'||!ks.length)?'':`<h2>Ventas por día</h2><div class="card"><table><tr><th>Día</th><th>Vasos</th><th>Monto</th></tr>${ks.map(k=>`<tr><td>${fdate(k,{weekday:'short',day:'numeric',month:'short'})}</td><td>${bd[k].q}</td><td>${fm(bd[k].m)}</td></tr>`).join('')}</table></div>`;
+ return perChips()+kpis(s)+x+pd+`<h2>Vasos por sabor · ${PL(U.per)}</h2><div class="card"><table><tr><th>Sabor</th><th>Vasos</th><th>Monto</th></tr>${FL.map(f=>{const v=s.vs.filter(x=>x.flavor===f);return `<tr><td>${f}</td><td>${sum(v.map(x=>x.qty))}</td><td>${fm(sum(v.map(x=>x.price*x.qty)))}</td></tr>`}).join('')}</table></div><div class="card stat r"><span class="ico">${I('receipt',22)}</span><small>Total por cobrar</small><b>${fm(sum(debts().map(d=>d.b)))}</b></div>`},
 vender(){const k=U.date,isT=k===today(),day=S.sales.filter(s=>dkey(s.t)===k),dl=debts().map(d=>`<option value="${esc(d.name)}">`).join('');
  return `<div class="card"><label style="margin-top:0">Sabor</label><div class="chips fl">${FL.map((f,i)=>`<button class="chip ${U.fl===i?'on':''}" data-a="fl" data-v="${i}">${I('cone',18)} ${f}</button>`).join('')}</div>
  <label>Precio del vaso</label><div class="chips">${[30,50,25,100].map(p=>`<button class="chip ${U.price===p?'on':''}" data-a="pr" data-v="${p}">${p}</button>`).join('')}</div><input id="otro" type="number" inputmode="numeric" min="1" placeholder="Otro precio" style="margin-top:8px">
@@ -136,7 +140,7 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.id==='pd'&&t.value){U.per='dia';U.pday=t.value;render()}
  else if(t.id==='fd'&&t.value){const o=$('#otro').value,c=$('#cli').value;U.date=t.value;render();$('#otro').value=o;$('#cli').value=c}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
- if(a==='tab'){U.tab=v;menu(false);scrollTo(0,0);if(v==='nube')loadAll().then(render)}else if(a==='fl')U.fl=+v;else if(a==='pr')U.price=+v;else if(a==='q')U.qty=Math.max(1,U.qty+ +v);else if(a==='per')U.per=v;
+ if(a==='tab'){U.tab=v;menu(false);scrollTo(0,0);if(v==='nube')loadAll().then(render)}else if(a==='fl')U.fl=+v;else if(a==='pr')U.price=+v;else if(a==='q')U.qty=Math.max(1,U.qty+ +v);else if(a==='per')U.per=v;else if(a==='goday'){U.per='dia';U.pday=v}
  else if(a==='cobrar')return sell(true);else if(a==='fiar')return sell(false);else if(a==='pdf')return pdf();
  else if(a==='login')return login();else if(a==='sync')return sync(true);else if(a==='test')return selfTest();else if(a==='logout'){SY={};saveSY()}
  else if(a==='dels'){S.sales=S.sales.filter(s=>s.id!==v);del('sales',v)}else if(a==='dele'){S.exp=S.exp.filter(x=>x.id!==v);del('exp',v)}
